@@ -39,12 +39,18 @@
     const ctx = canvas.getContext('2d');
     const rc = rough.canvas(canvas);
 
-    // Check for dark mode
-    const isDarkMode = document.body.classList.contains('dark') || 
-                       window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // Detect dark mode: PaperMod's data-theme on <html> wins, then body.dark / OS preference
+    function detectDarkMode() {
+      const theme = document.documentElement.dataset.theme;
+      if (theme === 'dark') return true;
+      if (theme === 'light') return false;
+      return document.body.classList.contains('dark') ||
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    let isDarkMode = detectDarkMode();
 
     // Colors
-    const colors = {
+    const getPalette = () => ({
       background: isDarkMode ? '#1e1e1e' : '#f5f5f5',
       text: isDarkMode ? '#e0e0e0' : '#333333',
       user: isDarkMode ? '#64b5f6' : '#2196f3',
@@ -55,7 +61,8 @@
       error: isDarkMode ? '#ef5350' : '#f44336',
       face: isDarkMode ? '#1e1e1e' : '#ffffff',
       lightbulb: isDarkMode ? '#ffeb3b' : '#ffc107',
-    };
+    });
+    const colors = getPalette();
 
     // Fixed seeds
     const SEEDS = {
@@ -665,6 +672,20 @@
       const resizeObserver = new ResizeObserver(handleResize);
       resizeObserver.observe(container);
     }
+
+    // Follow the theme toggle and OS changes
+    function applyTheme() {
+      const next = detectDarkMode();
+      if (next === isDarkMode) return;
+      isDarkMode = next;
+      Object.assign(colors, getPalette());
+      staticCtx.clearRect(0, 0, staticCanvas.width, staticCanvas.height);
+      drawStaticElements();
+    }
+    new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(applyTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    if (themeQuery.addEventListener) themeQuery.addEventListener('change', applyTheme);
 
     requestAnimationFrame(draw);
   });

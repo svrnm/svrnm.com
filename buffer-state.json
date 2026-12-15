@@ -210,6 +210,11 @@
           "checkedAt": "2026-11-13T19:46:44.170Z"
         }
       }
+    },
+    "https://svrnm.com/blog/change-my-view-agent-telemetry-is-special-but-not-unique/": {
+      "title": "Change my view: Agent telemetry is special, but not unique",
+      "skipped": true,
+      "submissions": {}
     }
   }
 }

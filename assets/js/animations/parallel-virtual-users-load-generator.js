@@ -30,10 +30,17 @@
     const ctx = canvas.getContext('2d');
     const rc = rough.canvas(canvas);
 
-    const isDarkMode = document.body.classList.contains('dark') || 
-                       window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // Detect dark mode: PaperMod's data-theme on <html> wins, then body.dark / OS preference
+    function detectDarkMode() {
+      const theme = document.documentElement.dataset.theme;
+      if (theme === 'dark') return true;
+      if (theme === 'light') return false;
+      return document.body.classList.contains('dark') ||
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    let isDarkMode = detectDarkMode();
 
-    const colors = {
+    const getPalette = () => ({
       background: isDarkMode ? '#1e1e1e' : '#f5f5f5',
       text: isDarkMode ? '#e0e0e0' : '#333333',
       client: isDarkMode ? '#64b5f6' : '#2196f3',
@@ -43,7 +50,8 @@
       rejected: isDarkMode ? '#ef5350' : '#e53935',
       slider: isDarkMode ? '#ba68c8' : '#9c27b0',
       sliderTrack: isDarkMode ? '#424242' : '#cccccc',
-    };
+    });
+    const colors = getPalette();
 
     const roughOptions = { roughness: 1.5, bowing: 2, strokeWidth: 2 };
 
@@ -630,14 +638,31 @@
       requestAnimationFrame(draw);
     }
 
-    staticCtx.fillStyle = colors.background;
-    staticCtx.fillRect(0, 0, width, height);
-    drawConnectionLines();
-    drawClients();
-    drawServer();
-    drawDelaySliderTrack();
-    drawRateSliderTrack();
-    drawUserSliderTrack();
+    function drawStaticAll() {
+      staticCtx.clearRect(0, 0, staticCanvas.width, staticCanvas.height);
+      staticCtx.fillStyle = colors.background;
+      staticCtx.fillRect(0, 0, width, height);
+      drawConnectionLines();
+      drawClients();
+      drawServer();
+      drawDelaySliderTrack();
+      drawRateSliderTrack();
+      drawUserSliderTrack();
+    }
+    drawStaticAll();
+
+    // Follow the theme toggle and OS changes
+    function applyTheme() {
+      const next = detectDarkMode();
+      if (next === isDarkMode) return;
+      isDarkMode = next;
+      Object.assign(colors, getPalette());
+      drawStaticAll();
+    }
+    new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(applyTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    if (themeQuery.addEventListener) themeQuery.addEventListener('change', applyTheme);
 
     requestAnimationFrame(draw);
   });

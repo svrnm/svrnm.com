@@ -25,13 +25,31 @@ outputFormats:
     baseName: blog-manifest
     isPlainText: true
     notAlternative: true
+  # llms.txt (https://llmstxt.org), rendered from layouts/llms.txt
+  LLMS:
+    mediaType: text/plain
+    baseName: llms
+    isPlainText: true
+    notAlternative: true
+    root: true
 
+# Every page also gets a Markdown copy at <page>/index.md (Hugo's built-in
+# "markdown" output format), linked via <link rel="alternate" type="text/markdown">.
 outputs:
   home:
     - HTML
     - RSS
     - JSON # necessary for search
     - BlogManifest
+    - LLMS
+    - Markdown
+  page:
+    - HTML
+    - Markdown
+  section:
+    - HTML
+    - RSS
+    - Markdown
 
 minify:
   disableXML: true
@@ -51,6 +69,9 @@ params:
     - "open source"
   author: "Severin Neumann"
   # images: ["<link or path of image for opengraph, twitter-cards>"]
+  # The home page social card is generated in layouts/partials/social-images.html.
+  schema:
+    publisherType: Person
   DateFormat: "2006-01-02"
   defaultTheme: auto # dark, light
   disableThemeToggle: false

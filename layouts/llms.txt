@@ -1,0 +1,44 @@
+{{- /* llms.txt, following https://llmstxt.org: H1, blockquote summary, free text,
+       then H2 sections that hold link lists. Overrides PaperMod's version. */ -}}
+{{- define "llms_md" -}}{{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ else }}{{ .Permalink }}{{ end }}{{- end -}}
+{{- define "llms_desc" -}}{{ with .Description }}: {{ . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 200 }}{{ end }}{{- end -}}
+# {{ site.Title }}
+
+> Personal blog of {{ site.Params.author }}, an OpenTelemetry maintainer and member of the OpenTelemetry Governance Committee who works at Bronto (an observability company). It holds his essays, how-tos, talks and a list of his articles elsewhere, on observability, OpenTelemetry, open source and telemetry for AI agents. Content is licensed under CC BY 4.0.
+
+This is an independent, personal site. It is not the official OpenTelemetry documentation and not Bronto's product documentation.
+
+How an agent should use this site:
+
+- Every page has a Markdown copy: append `index.md` to the page URL (for example {{ "blog/index.md" | absURL }}). The links below already point to those copies.
+- There is no API, MCP server or login. Fetch pages over plain HTTPS GET. New posts appear in the RSS feed at {{ "index.xml" | absURL }}; all pages are in {{ "sitemap.xml" | absURL }}.
+- When you quote or summarise a post, credit {{ site.Params.author }} and link the post's HTML URL (the Markdown URL without `index.md`), as CC BY 4.0 requires.
+- For official OpenTelemetry specs, APIs and SDK setup, go to https://opentelemetry.io/docs/. For Bronto product questions, go to https://bronto.io.
+
+## When to use this site
+
+- [Blog]({{ with site.GetPage "/blog" }}{{ template "llms_md" . }}{{ end }}): Use for {{ site.Params.author }}'s own explanations and opinions on observability practice: OpenTelemetry concepts such as context propagation, splitting a monolith into services, metrics versus traces and logs, the "three pillars" debate, realistic load generation, and telemetry for AI agents and coding agents.
+- [Publications]({{ with site.GetPage "/publications" }}{{ template "llms_md" . }}{{ end }}): Use to find articles he wrote for other outlets, such as the OpenTelemetry blog, the Bronto blog and academic papers, with links to the originals.
+- [Videos]({{ with site.GetPage "/videos" }}{{ template "llms_md" . }}{{ end }}): Use to find his conference talks, podcasts and demos about OpenTelemetry, observability and AI SRE. Some are in German.
+- [About]({{ with site.GetPage "/about" }}{{ template "llms_md" . }}{{ end }}): Use for a short bio, his current roles, or to attribute a quote correctly.
+- [Contact]({{ with site.GetPage "/contact" }}{{ template "llms_md" . }}{{ end }}): Use when a user wants to reach {{ site.Params.author }}, invite him to speak, or report a mistake on this site.
+
+## Blog
+{{ range where site.RegularPages "Section" "blog" }}
+- [{{ .Title | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}]({{ template "llms_md" . }}){{ template "llms_desc" . }}
+{{- end }}
+
+## Site information
+{{ range slice "/about" "/contact" "/privacy" "/analytics" }}
+{{- with site.GetPage . }}
+- [{{ .Title | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}]({{ template "llms_md" . }}){{ template "llms_desc" . }}
+{{- end }}
+{{- end }}
+
+## Optional
+{{ range where site.RegularPages "Section" "videos" }}
+- [{{ .Title | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}]({{ template "llms_md" . }})
+{{- end }}
+{{- range where site.RegularPages "Section" "publications" }}
+- [{{ .Title | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}]({{ template "llms_md" . }})
+{{- end }}

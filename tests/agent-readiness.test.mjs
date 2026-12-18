@@ -21,7 +21,9 @@ const exists = url => existsSync(fileFor(url));
 const attr = (tag, name) => tag.match(new RegExp(`${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`))?.slice(1).find(v => v !== undefined);
 const tags = (html, re) => [...html.matchAll(re)].map(m => m[0]);
 const jsonLd = html => [...html.matchAll(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
-const text = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+// Visible text length of a page's post-content block, which holds no scripts or
+// styles. Only measured, never rendered, so splitting on tags is enough.
+const text = html => html.split(/<[^>]*>/).join(' ').split(/\s+/).filter(Boolean).join(' ');
 
 const htmlFiles = (dir = SITE) => readdirSync(dir).flatMap(name => {
   const path = join(dir, name);

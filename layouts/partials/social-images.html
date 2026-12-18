@@ -36,4 +36,15 @@
   -}}
   {{- $imgs = $imgs | append (dict "Permalink" $card.Permalink "RelPermalink" $card.RelPermalink) -}}
 {{- end -}}
+{{- /* Home page card, so the site itself has an og:image. Same look as the blog cards. */ -}}
+{{- if and (not $imgs) .IsHome -}}
+  {{- $base := resources.Get "images/social-card-base.png" -}}
+  {{- $domain := (urls.Parse site.BaseURL).Host -}}
+  {{- $card := $base.Filter
+    (images.Text $domain (dict "color" "#68d6bd" "size" 38 "x" 80 "y" 65))
+    (images.Text site.Params.author (dict "color" "#f1f1f1" "size" 58 "linespacing" 14 "x" 80 "y" 205))
+    (images.Text "Observability, OpenTelemetry and open source" (dict "color" "#a0a0a0" "size" 26 "x" 80 "y" 555))
+  -}}
+  {{- $imgs = $imgs | append (dict "Permalink" $card.Permalink "RelPermalink" $card.RelPermalink) -}}
+{{- end -}}
 {{- return $imgs -}}

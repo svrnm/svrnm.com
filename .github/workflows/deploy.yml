@@ -77,6 +77,10 @@ jobs:
             --minify \
             --baseURL ${{ steps.pages.outputs.base_url }}
 
+      - name: Test agent-facing output
+        # llms.txt, Markdown copies, 404.md, home metadata, JSON-LD, trust pages
+        run: node --test tests/agent-readiness.test.mjs
+
       - name: Upload blog manifest
         uses: actions/upload-artifact@v7.0.2
         with:

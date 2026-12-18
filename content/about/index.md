@@ -16,4 +16,10 @@ I am an [OpenTelemetry](https://opentelemetry.io) maintainer and member of the G
 
 You can find me on [LinkedIn](https://www.linkedin.com/in/severinneumann/), [GitHub](https://github.com/svrnm), [BlueSky](https://bsky.app/profile/svrnm.com) and [CNCF Slack](slack.cncf.io) as `@Severin`.
 
-I speak English and German.
+I speak English and German. See the [contact page](/contact/) for the best ways to reach me.
+
+On this site you will find my [blog posts](/blog/), a list of
+[articles and papers](/publications/) I wrote for other places, such as the
+OpenTelemetry blog and the Bronto blog, and [videos](/videos/) of talks,
+podcasts and interviews I took part in. Unless noted otherwise, all content is
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).

@@ -1,14 +1,32 @@
 {{ if .IsHome }}
+{{- $isPerson := eq site.Params.schema.publisherType "Person" }}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "{{- ( site.Params.schema.publisherType | default "Organization") | title -}}",
+  {{- if $isPerson }}
+  "@id": {{ printf "%s#person" site.Home.Permalink }},
+  "name": {{ site.Params.author }},
+  "alternateName": {{ site.Params.title }},
+  "url": {{ site.Home.Permalink }},
+  "description": {{ site.Params.description | plainify | truncate 180 | safeHTML }},
+  "image": {{ "headshots/headshot-1.jpg" | absURL }},
+  "knowsLanguage": ["en", "de"],
+  {{- with site.GetPage "/contact" }}
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "general enquiries",
+    "url": {{ .Permalink }},
+    "availableLanguage": ["English", "German"]
+  },
+  {{- end }}
+  {{- with site.GetPage "/about" }}
+  "mainEntityOfPage": {{ .Permalink }},
+  {{- end }}
+  {{- else }}
   "name": {{ site.Title }},
   "url": {{ site.Home.Permalink }},
   "description": {{ site.Params.description | plainify | truncate 180 | safeHTML }},
-  {{- if (eq site.Params.schema.publisherType "Person") }}
-  "image": {{ site.Params.assets.favicon | default "favicon.ico" | absURL }},
-  {{- else }}
   "logo": {{ site.Params.assets.favicon | default "favicon.ico" | absURL }},
   {{- end }}
   "sameAs": [
@@ -115,6 +133,14 @@
     "@type": "WebPage",
     "@id": {{ .Permalink | safeHTML }}
   },
+  {{- if eq site.Params.schema.publisherType "Person" }}
+  "publisher": {
+    "@type": "Person",
+    "@id": {{ printf "%s#person" site.Home.Permalink }},
+    "name": {{ site.Params.author }},
+    "url": {{ site.Home.Permalink }}
+  }
+  {{- else }}
   "publisher": {
     "@type": "{{- ( site.Params.schema.publisherType | default "Organization") | title -}}",
     "name": {{ site.Title }},
@@ -123,6 +149,7 @@
       "url": {{ site.Params.assets.favicon | default "favicon.ico" | absURL }}
     }
   }
+  {{- end }}
 }
 </script>
 {{- end }}{{/* .IsPage end */}}
